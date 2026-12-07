@@ -234,34 +234,8 @@ npm run build
 
 ## Deployment Instructions
 
-### AWS Free Tier Deployment (EC2 `t2.micro` / `t3.micro` Ubuntu 24.04)
-This repository includes a full AWS Free Tier setup in [`deploy/aws/`](./deploy/aws/):
-1. Launch an **AWS EC2 Free Tier** instance (`t2.micro` or `t3.micro`, **Ubuntu 24.04 LTS**, 20–30 GB gp3 EBS).
-2. In the EC2 Security Group, allow inbound **SSH (22)** from your IP and **HTTP (80)** from `0.0.0.0/0`.
-3. SSH into the EC2 instance and run the automated setup script (configures 2 GB swap, Python, Node.js, `systemd`, and Nginx reverse proxy):
-   ```bash
-   curl -fsSL https://raw.githubusercontent.com/yogeshpagar04/AI-chat-with-Pdf/main/deploy/aws/ec2-setup.sh -o ec2-setup.sh
-   bash ec2-setup.sh
-   ```
-   *(Enter your `GEMINI_API_KEY` when prompted, then open `http://<YOUR_EC2_PUBLIC_IP>` in your browser.)*
-
-#### Optional: Docker Compose Deployment
-```bash
-GEMINI_API_KEY=your_gemini_api_key docker compose up -d --build
-```
-
-### One-Click Render Free Tier Deployment (Blueprint)
-This repository includes a [`render.yaml`](./render.yaml) Blueprint configured to run **both** the FastAPI backend and React static frontend on Render's **Free Tier** (`512 MB` RAM):
-- Because local PyTorch + `sentence-transformers` requires >550 MB RAM, `render.yaml` uses [`backend/requirements-render.txt`](./backend/requirements-render.txt) with `EMBEDDING_PROVIDER=gemini` (`gemini-embedding-001`), keeping backend memory well under Render's 512 MB limit while using your same `GEMINI_API_KEY`.
-- Deploy directly on Render:
-  1. Open [Render Blueprint Deploy](https://dashboard.render.com/blueprint/new?repo=https://github.com/yogeshpagar04/AI-chat-with-Pdf).
-  2. Enter a Blueprint name and paste your `GEMINI_API_KEY` when prompted.
-  3. Click **Apply** — Render automatically builds and links `ai-chat-with-pdf-backend` and `ai-chat-with-pdf-frontend`.
-
-> **Note on Render Free Tier**: Free web services spin down after 15 minutes of inactivity (first request after sleep takes ~30–50s to wake up), and local disk storage is ephemeral across redeploys unless upgraded to a paid instance with a persistent disk.
-
-### Manual Backend Deployment (Render / Railway / Fly.io / VM)
-1. Provision a Python web service pointing to `ai-chat-with-pdf/backend`.
+### Backend Deployment (Render / Railway / AWS EC2 / Fly.io)
+1. Provision a Python web service (or Ubuntu VM) pointing to `backend/`.
 2. Set build command: `pip install -r requirements.txt`
 3. Set start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 4. Configure environment variables:
@@ -272,9 +246,9 @@ This repository includes a [`render.yaml`](./render.yaml) Blueprint configured t
    - `DEBUG=false`
 5. Attach a persistent disk mounted at `/app/storage` (and set `STORAGE_DIR=/app/storage`) so uploaded PDFs and FAISS indices survive restarts.
 
-### Frontend Deployment (Vercel / Netlify / Cloudflare Pages)
-1. Point the project root to `ai-chat-with-pdf/frontend`.
-2. Build command: `npm run build`
+### Frontend Deployment (Vercel / Netlify / Cloudflare Pages / S3)
+1. Point the project root to `frontend/`.
+2. Build command: `npm install && npm run build`
 3. Output directory: `dist`
 4. Set environment variable:
    - `VITE_API_BASE_URL=https://your-backend-domain.com`
