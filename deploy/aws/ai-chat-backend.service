@@ -1,0 +1,15 @@
+[Unit]
+Description=AI Chat With PDF FastAPI Backend
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/ai-chat-with-pdf/backend
+EnvironmentFile=/opt/ai-chat-with-pdf/backend/.env
+ExecStart=/opt/ai-chat-with-pdf/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,10 +1,13 @@
 import axios from "axios";
 
-const rawBaseUrl =
-  import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8000";
-const API_BASE_URL = /^https?:\/\//i.test(rawBaseUrl)
-  ? rawBaseUrl.replace(/\/+$/, "")
-  : `https://${rawBaseUrl.replace(/\/+$/, "")}`;
+const rawBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const API_BASE_URL = !rawBaseUrl
+  ? "http://localhost:8000"
+  : rawBaseUrl.startsWith("/")
+    ? rawBaseUrl.replace(/\/+$/, "")
+    : /^https?:\/\//i.test(rawBaseUrl)
+      ? rawBaseUrl.replace(/\/+$/, "")
+      : `https://${rawBaseUrl.replace(/\/+$/, "")}`;
 
 const WORKSPACE_STORAGE_KEY = "ai_pdf_workspace_id";
 
