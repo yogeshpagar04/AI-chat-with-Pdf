@@ -16,6 +16,6 @@ async def health_check() -> HealthResponse:
         app_name=settings.app_name,
         gemini_configured=settings.is_gemini_configured,
         gemini_model=settings.gemini_model,
-        embedding_model=settings.embedding_model,
+        embedding_model=embedding_service.model_name,
         embeddings_loaded=embedding_service.is_loaded,
     )

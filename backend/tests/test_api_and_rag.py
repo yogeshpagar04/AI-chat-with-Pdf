@@ -291,3 +291,29 @@ def test_multi_pdf_filtering_partial_delete_and_missing_key(
     assert no_key_res.status_code == 503
     assert "GEMINI_API_KEY" in no_key_res.json()["detail"]
 
+
+def test_cors_host_normalization_and_gemini_embedding_provider(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("ALLOWED_ORIGINS", "ai-chat-with-pdf-frontend.onrender.com,http://localhost:5173")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+    monkeypatch.setenv("STORAGE_DIR", str(tmp_path / "storage"))
+    get_settings.cache_clear()
+
+    settings = get_settings()
+    assert settings.cors_origins == [
+        "https://ai-chat-with-pdf-frontend.onrender.com",
+        "http://localhost:5173",
+    ]
+
+    from app.services.embedding_service import EmbeddingService, GeminiEmbeddings
+
+    svc = EmbeddingService(
+        model_name=settings.embedding_model,
+        provider=settings.embedding_provider,
+        gemini_api_key=settings.gemini_api_key,
+        gemini_embedding_model=settings.gemini_embedding_model,
+    )
+    emb = svc.get_embeddings()
+    assert isinstance(emb, GeminiEmbeddings)
+    get_settings.cache_clear()
+

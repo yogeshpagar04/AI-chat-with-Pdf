@@ -27,7 +27,9 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field(default="")
     gemini_model: str = Field(default="gemini-3.5-flash-lite")
 
+    embedding_provider: str = Field(default="huggingface")
     embedding_model: str = Field(default="sentence-transformers/all-MiniLM-L6-v2")
+    gemini_embedding_model: str = Field(default="gemini-embedding-001")
     chunk_size: int = Field(default=1000, ge=200, le=4000)
     chunk_overlap: int = Field(default=200, ge=0, le=1000)
     top_k_results: int = Field(default=5, ge=1, le=20)
@@ -42,7 +44,14 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> List[str]:
-        origins = [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+        origins = []
+        for raw in self.allowed_origins.split(","):
+            origin = raw.strip().rstrip("/")
+            if not origin:
+                continue
+            if origin != "*" and not origin.startswith(("http://", "https://")):
+                origin = f"https://{origin}"
+            origins.append(origin)
         return origins or ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     @property

@@ -234,7 +234,17 @@ npm run build
 
 ## Deployment Instructions
 
-### Backend Deployment (Render / Railway / Fly.io / VM)
+### One-Click Render Free Tier Deployment (Blueprint)
+This repository includes a [`render.yaml`](./render.yaml) Blueprint configured to run **both** the FastAPI backend and React static frontend on Render's **Free Tier** (`512 MB` RAM):
+- Because local PyTorch + `sentence-transformers` requires >550 MB RAM, `render.yaml` uses [`backend/requirements-render.txt`](./backend/requirements-render.txt) with `EMBEDDING_PROVIDER=gemini` (`gemini-embedding-001`), keeping backend memory well under Render's 512 MB limit while using your same `GEMINI_API_KEY`.
+- Deploy directly on Render:
+  1. Open [Render Blueprint Deploy](https://dashboard.render.com/blueprint/new?repo=https://github.com/yogeshpagar04/AI-chat-with-Pdf).
+  2. Enter a Blueprint name and paste your `GEMINI_API_KEY` when prompted.
+  3. Click **Apply** — Render automatically builds and links `ai-chat-with-pdf-backend` and `ai-chat-with-pdf-frontend`.
+
+> **Note on Render Free Tier**: Free web services spin down after 15 minutes of inactivity (first request after sleep takes ~30–50s to wake up), and local disk storage is ephemeral across redeploys unless upgraded to a paid instance with a persistent disk.
+
+### Manual Backend Deployment (Render / Railway / Fly.io / VM)
 1. Provision a Python web service pointing to `ai-chat-with-pdf/backend`.
 2. Set build command: `pip install -r requirements.txt`
 3. Set start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`

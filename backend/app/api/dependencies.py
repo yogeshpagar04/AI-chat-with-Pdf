@@ -12,7 +12,12 @@ from app.utils.file_store import UserFileStore
 @lru_cache()
 def get_embedding_service() -> EmbeddingService:
     settings = get_settings()
-    return EmbeddingService(model_name=settings.embedding_model)
+    return EmbeddingService(
+        model_name=settings.embedding_model,
+        provider=settings.embedding_provider,
+        gemini_api_key=settings.gemini_api_key,
+        gemini_embedding_model=settings.gemini_embedding_model,
+    )
 
 
 @lru_cache()
